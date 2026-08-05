@@ -1,0 +1,19 @@
+.footer {
+  margin-top: var(--spacing-2xl);
+  border-top: 1px solid var(--border-color);
+  padding: var(--spacing-xl) 0;
+  background-color: var(--bg-darker);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.footer-logo {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--text-primary);
+}
+
+.footer-logo span {
+  color: var(--primary);
+}

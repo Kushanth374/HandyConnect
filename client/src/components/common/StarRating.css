@@ -1,0 +1,36 @@
+.star-rating {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.star {
+  color: var(--border-color);
+  margin-right: 2px;
+}
+
+.star.full {
+  color: var(--accent);
+}
+
+.star.half {
+  position: relative;
+  display: inline-block;
+  color: var(--border-color);
+}
+
+.star.half::before {
+  content: '★';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  overflow: hidden;
+  color: var(--accent);
+}
+
+.rating-value {
+  margin-left: 6px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
