@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Booking = require('../models/Booking');
 const User = require('../models/User');
 const Category = require('../models/Category');
@@ -237,8 +238,9 @@ function analyzeSentiment(text) {
 }
 
 async function recalculateProviderRating(providerId) {
+  const pId = typeof providerId === 'string' ? new mongoose.Types.ObjectId(providerId) : providerId;
   const result = await Booking.aggregate([
-    { $match: { providerId, 'review.rating': { $exists: true } } },
+    { $match: { providerId: pId, 'review.rating': { $exists: true } } },
     { $group: { _id: null, avgRating: { $avg: '$review.rating' }, total: { $sum: 1 } } },
   ]);
 

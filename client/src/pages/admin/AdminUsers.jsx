@@ -4,6 +4,8 @@ import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { FiUsers, FiSearch, FiShield, FiUserCheck, FiUserX, FiCheckCircle } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
+import UserAvatar from '../../components/common/UserAvatar';
+
 export default function AdminUsers() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -54,7 +56,7 @@ export default function AdminUsers() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <FiUsers className="text-blue-400" /> Platform Users Management
+            <FiUsers className="text-orange-400" /> Platform Users Management
           </h1>
           <p className="text-sm text-slate-400">Manage registered customers, service providers, and administrative staff</p>
         </div>
@@ -69,7 +71,7 @@ export default function AdminUsers() {
               onClick={() => setRoleFilter(role)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase transition-all cursor-pointer ${
                 roleFilter === role
-                  ? 'bg-blue-600 text-white shadow-md'
+                  ? 'bg-orange-600 text-white shadow-md'
                   : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
               }`}
             >
@@ -89,7 +91,7 @@ export default function AdminUsers() {
             />
             <FiSearch className="absolute left-3 top-2.5 text-slate-500" size={14} />
           </div>
-          <button type="submit" className="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-500">
+          <button type="submit" className="px-4 py-2 bg-orange-600 text-white text-xs font-bold rounded-xl hover:bg-orange-500">
             Search
           </button>
         </form>
@@ -120,9 +122,7 @@ export default function AdminUsers() {
                 <tr key={u._id} className="hover:bg-slate-800/30 transition-colors">
                   <td className="p-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 font-bold text-white flex items-center justify-center text-xs">
-                        {u.name?.charAt(0).toUpperCase()}
-                      </div>
+                      <UserAvatar user={u} size="sm" />
                       <div>
                         <p className="font-bold text-white text-sm">{u.name}</p>
                         <p className="text-xs text-slate-500">{u.email}</p>
@@ -136,7 +136,7 @@ export default function AdminUsers() {
                           ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
                           : u.role === 'provider'
                           ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                          : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                          : 'bg-blue-500/20 text-orange-400 border border-orange-500/30'
                       }`}
                     >
                       {u.role}

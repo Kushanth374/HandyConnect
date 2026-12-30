@@ -15,7 +15,7 @@ const providerSchema = new mongoose.Schema({
 
   // Location
   city: { type: String, required: true },
-  area: { type: String, required: true },
+  area: { type: String, default: 'General' },
   pincode: { type: String },
   coordinates: {
     type: { type: String, enum: ['Point'], default: 'Point' },

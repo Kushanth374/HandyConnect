@@ -83,7 +83,7 @@ export default function PaymentModal({ booking, onClose, onSuccess }) {
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <button
                 onClick={() => generateInvoicePDF(paidBooking)}
-                className="flex-1 py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20 transition-all cursor-pointer"
+                className="flex-1 py-3 px-4 bg-orange-600 hover:bg-orange-500 text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20 transition-all cursor-pointer"
               >
                 <FiDownload size={16} /> Download Invoice (PDF)
               </button>
@@ -99,14 +99,14 @@ export default function PaymentModal({ booking, onClose, onSuccess }) {
           /* Payment Form View */
           <div className="p-6 space-y-5">
             {/* Amount Banner */}
-            <div className="bg-gradient-to-r from-blue-900/30 to-violet-900/30 border border-blue-500/20 rounded-xl p-4 flex justify-between items-center">
+            <div className="bg-gradient-to-r from-blue-900/30 to-violet-900/30 border border-orange-500/20 rounded-xl p-4 flex justify-between items-center">
               <div>
                 <p className="text-xs text-slate-400">Service Title</p>
                 <p className="font-bold text-white text-sm line-clamp-1">{booking.serviceTitle}</p>
               </div>
               <div className="text-right">
                 <p className="text-xs text-slate-400">Total Amount</p>
-                <p className="text-xl font-extrabold text-blue-400">{formatINR(amount)}</p>
+                <p className="text-xl font-extrabold text-orange-400">{formatINR(amount)}</p>
               </div>
             </div>
 
@@ -120,7 +120,7 @@ export default function PaymentModal({ booking, onClose, onSuccess }) {
                     onClick={() => setMethod(pm.id)}
                     className={`p-3.5 rounded-xl border flex items-center gap-3 cursor-pointer transition-all ${
                       method === pm.id
-                        ? 'bg-blue-600/10 border-blue-500 text-white shadow-md'
+                        ? 'bg-orange-600/10 border-blue-500 text-white shadow-md'
                         : 'bg-slate-800/40 border-slate-700/60 text-slate-400 hover:bg-slate-800/80 hover:text-slate-200'
                     }`}
                   >
@@ -147,7 +147,7 @@ export default function PaymentModal({ booking, onClose, onSuccess }) {
             <button
               onClick={handlePay}
               disabled={processing}
-              className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl text-sm shadow-xl shadow-blue-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full py-3.5 bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-bold rounded-xl text-sm shadow-xl shadow-orange-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {processing ? (
                 <>

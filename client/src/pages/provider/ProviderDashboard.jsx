@@ -54,7 +54,7 @@ export default function ProviderDashboard() {
   }
 
   const cards = [
-    { label: 'Total Bookings', value: stats?.totalBookings || 0, icon: <FiBriefcase size={22} />, color: 'bg-blue-500/10 text-blue-400 border-blue-500/20' },
+    { label: 'Total Bookings', value: stats?.totalBookings || 0, icon: <FiBriefcase size={22} />, color: 'bg-blue-500/10 text-orange-400 border-orange-500/20' },
     { label: 'Pending Requests', value: stats?.pendingBookings || 0, icon: <FiClock size={22} />, color: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
     { label: 'Completed Jobs', value: stats?.completedBookings || 0, icon: <FiCheckCircle size={22} />, color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
     { label: 'Total Earnings', value: formatINR(stats?.totalEarnings || 0), icon: <TbCurrencyRupee size={22} />, color: 'bg-purple-500/10 text-purple-400 border-purple-500/20' },
@@ -173,7 +173,7 @@ export default function ProviderDashboard() {
       <div className="flex justify-end">
         <Link
           to="/provider/bookings"
-          className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-600/25 transition-all"
+          className="px-6 py-3 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-600/25 transition-all"
         >
           Manage All Bookings & Requests
         </Link>

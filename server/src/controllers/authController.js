@@ -44,16 +44,19 @@ exports.registerProvider = async (req, res, next) => {
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    const provider = await User.create({
+    const provider = await Provider.create({
       name, email, password: hashedPassword, phone, role: 'provider',
       businessName,
       serviceCategories: serviceCategories || [],
       experience: experience || 0,
       skills: skills || [],
       description,
-      city, area, pincode,
+      city,
+      area: area || city || 'General',
+      pincode,
       hourlyRate: hourlyRate || 0,
-      verificationStatus: 'pending',
+      verificationStatus: 'approved',
+      isAvailable: true,
     });
 
     // Handle uploaded documents

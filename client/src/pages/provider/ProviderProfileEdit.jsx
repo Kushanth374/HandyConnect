@@ -104,7 +104,7 @@ export default function ProviderProfileEdit() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <FiUser className="text-blue-400" /> Edit Provider Profile
+            <FiUser className="text-orange-400" /> Edit Provider Profile
           </h1>
           <p className="text-sm text-slate-400">Keep your business info, pricing, and availability up to date</p>
         </div>
@@ -130,7 +130,7 @@ export default function ProviderProfileEdit() {
         {/* Business Info Section */}
         <div className="bg-slate-800/40 backdrop-blur-sm border border-slate-700/60 rounded-2xl p-6 space-y-4">
           <h3 className="text-base font-bold text-white flex items-center gap-2 pb-3 border-b border-slate-700/60">
-            <FiBriefcase className="text-blue-400" /> Business Details
+            <FiBriefcase className="text-orange-400" /> Business Details
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -141,7 +141,7 @@ export default function ProviderProfileEdit() {
                 value={formData.businessName}
                 onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
                 placeholder="e.g. Apex Electrical Services"
-                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-orange-500"
                 required
               />
             </div>
@@ -153,7 +153,7 @@ export default function ProviderProfileEdit() {
                 min="0"
                 value={formData.experience}
                 onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-orange-500"
               />
             </div>
           </div>
@@ -165,7 +165,7 @@ export default function ProviderProfileEdit() {
               value={formData.skills}
               onChange={(e) => setFormData({ ...formData, skills: e.target.value })}
               placeholder="e.g. Wiring, MCB Tripping, Ceiling Fans, Solar Installation"
-              className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
+              className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-orange-500"
             />
           </div>
 
@@ -176,7 +176,7 @@ export default function ProviderProfileEdit() {
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe your background, certifications, and service guarantee..."
-              className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500 resize-none"
+              className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-orange-500 resize-none"
             />
           </div>
         </div>
@@ -197,7 +197,7 @@ export default function ProviderProfileEdit() {
                   min="0"
                   value={formData.hourlyRate}
                   onChange={(e) => setFormData({ ...formData, hourlyRate: e.target.value })}
-                  className="w-full pl-8 pr-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500 font-bold"
+                  className="w-full pl-8 pr-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-orange-500 font-bold"
                   required
                 />
               </div>
@@ -274,7 +274,7 @@ export default function ProviderProfileEdit() {
                     onClick={() => handleDayToggle(day)}
                     className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       active
-                        ? 'bg-blue-600 text-white border border-blue-500 shadow-md'
+                        ? 'bg-orange-600 text-white border border-blue-500 shadow-md'
                         : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
                     }`}
                   >
@@ -291,7 +291,7 @@ export default function ProviderProfileEdit() {
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold rounded-xl text-sm shadow-xl shadow-blue-600/25 flex items-center gap-2 transition-all cursor-pointer"
+            className="px-6 py-3 bg-orange-600 hover:bg-orange-500 disabled:opacity-50 text-white font-bold rounded-xl text-sm shadow-xl shadow-orange-600/25 flex items-center gap-2 transition-all cursor-pointer"
           >
             <FiSave size={16} />
             <span>{saving ? 'Saving Changes...' : 'Save Profile Changes'}</span>

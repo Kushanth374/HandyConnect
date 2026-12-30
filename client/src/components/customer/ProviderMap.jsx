@@ -51,7 +51,7 @@ export default function ProviderMap({ providers }) {
                   <p className="text-xs font-bold text-blue-600 m-0">{formatINRPerHour(p.hourlyRate)} • {p.city}</p>
                   <Link
                     to={`/provider/${p._id}`}
-                    className="inline-block mt-1 px-3 py-1 bg-blue-600 text-white rounded-md text-[11px] font-bold no-underline"
+                    className="inline-block mt-1 px-3 py-1 bg-orange-600 text-white rounded-md text-[11px] font-bold no-underline"
                   >
                     View Profile
                   </Link>

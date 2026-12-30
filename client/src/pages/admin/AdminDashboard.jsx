@@ -13,7 +13,7 @@ export default function AdminDashboard() {
   if (loading) return <LoadingSpinner />;
 
   const statCards = [
-    { label: 'Customers', value: data?.totalUsers || 0, icon: <FiUsers size={22} />, color: 'bg-blue-500/10 text-blue-400 border-blue-500/20' },
+    { label: 'Customers', value: data?.totalUsers || 0, icon: <FiUsers size={22} />, color: 'bg-blue-500/10 text-orange-400 border-orange-500/20' },
     { label: 'Providers', value: data?.totalProviders || 0, icon: <FiShield size={22} />, color: 'bg-violet-500/10 text-violet-400 border-violet-500/20' },
     { label: 'Total Bookings', value: data?.totalBookings || 0, icon: <FiBriefcase size={22} />, color: 'bg-purple-500/10 text-purple-400 border-purple-500/20' },
     { label: 'Pending Verifications', value: data?.pendingVerifications || 0, icon: <FiAlertTriangle size={22} />, color: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20' },
@@ -26,7 +26,7 @@ export default function AdminDashboard() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-white">Admin Dashboard</h1>
-        <Link to="/admin/verifications" className="text-sm text-blue-400 hover:text-blue-300 font-medium">Manage Verifications →</Link>
+        <Link to="/admin/verifications" className="text-sm text-orange-400 hover:text-orange-300 font-medium">Manage Verifications →</Link>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">

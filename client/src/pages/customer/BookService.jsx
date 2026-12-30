@@ -14,7 +14,7 @@ import { formatINR, formatINRPerHour } from '../../utils/currency';
 const STEPS = ['Service & AI', 'Schedule', 'Location', 'Review'];
 
 const inputClass =
-  'w-full px-4 py-3 bg-slate-900/80 border border-slate-700 rounded-xl text-white outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 placeholder-slate-500 text-sm transition-all';
+  'w-full px-4 py-3 bg-slate-900/80 border border-slate-700 rounded-xl text-white outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-orange-500 placeholder-slate-500 text-sm transition-all';
 
 export default function BookService() {
   const { providerId } = useParams();
@@ -24,6 +24,8 @@ export default function BookService() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [manualCategory, setManualCategory] = useState(false);
   const [step, setStep] = useState(0);
 
   // AI States
@@ -56,26 +58,30 @@ export default function BookService() {
       .finally(() => setLoading(false));
   }, [providerId]);
 
-  // AI categorization on description change
+  // AI categorization on title or description change (works for short phrases like "water leak")
   useEffect(() => {
-    if (form.description.length > 15) {
+    const combinedText = `${form.serviceTitle} ${form.description}`.trim();
+    if (combinedText.length >= 3) {
       setAiLoading(true);
       const timer = setTimeout(() => {
-        aiAPI.categorizeRequest(form.description)
+        aiAPI.categorizeRequest(combinedText)
           .then(res => {
             if (res.data.data.suggestedCategory) {
               setAiSuggestion(res.data.data);
-              if (!form.categoryId) {
+              if (!manualCategory || !form.categoryId) {
                 setForm(prev => ({ ...prev, categoryId: res.data.data.suggestedCategory.id }));
               }
             }
           })
           .catch(() => {})
           .finally(() => setAiLoading(false));
-      }, 800);
+      }, 350);
       return () => clearTimeout(timer);
+    } else {
+      setAiSuggestion(null);
+      setAiLoading(false);
     }
-  }, [form.description]);
+  }, [form.serviceTitle, form.description, manualCategory, form.categoryId]);
 
   // AI price estimator when category or emergency changes
   const runPriceEstimator = async () => {
@@ -134,8 +140,10 @@ export default function BookService() {
         providerId,
         aiSuggestedCategory: aiSuggestion?.suggestedCategory?.name || aiDiagnosis?.suggestedCategory?.name || '',
       });
-      toast.success('🎉 Booking request sent!', { position: 'top-center' });
-      navigate('/my-bookings');
+      setBookingSuccess(true);
+      setTimeout(() => {
+        navigate('/my-bookings');
+      }, 2000);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Booking failed. Please try again.');
     } finally {
@@ -168,7 +176,7 @@ export default function BookService() {
             animate={{ opacity: 1, y: 0 }}
             className="flex items-center gap-3 bg-slate-800/40 border border-slate-700/50 rounded-2xl px-5 py-3.5 mb-6"
           >
-            <div className="w-11 h-11 bg-gradient-to-br from-blue-500 to-violet-500 rounded-xl flex items-center justify-center font-bold text-white text-lg shrink-0 shadow-lg shadow-blue-500/20">
+            <div className="w-11 h-11 bg-gradient-to-br from-blue-500 to-violet-500 rounded-xl flex items-center justify-center font-bold text-white text-lg shrink-0 shadow-lg shadow-orange-500/20">
               {provider.name?.charAt(0)}
             </div>
             <div className="min-w-0 flex-1">
@@ -176,7 +184,7 @@ export default function BookService() {
               <p className="text-slate-400 text-xs flex items-center gap-2">
                 <span className="flex items-center gap-1"><FiMapPin size={11} />{provider.city}</span>
                 <span>·</span>
-                <span className="text-blue-400 font-semibold">{formatINRPerHour(provider.hourlyRate)}</span>
+                <span className="text-orange-400 font-semibold">{formatINRPerHour(provider.hourlyRate)}</span>
               </p>
             </div>
           </motion.div>
@@ -188,16 +196,16 @@ export default function BookService() {
             <div key={i} className="flex items-center flex-1 last:flex-none">
               <div className="flex flex-col items-center">
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all ${
-                  i < step ? 'bg-blue-600 border-blue-600 text-white'
-                  : i === step ? 'border-blue-500 text-blue-400 bg-blue-500/10'
+                  i < step ? 'bg-orange-600 border-blue-600 text-white'
+                  : i === step ? 'border-blue-500 text-orange-400 bg-blue-500/10'
                   : 'border-slate-700 text-slate-600 bg-slate-900'
                 }`}>
                   {i < step ? <FiCheck size={14} /> : i + 1}
                 </div>
-                <span className={`text-[10px] mt-1 font-semibold ${i === step ? 'text-blue-400' : i < step ? 'text-slate-400' : 'text-slate-600'}`}>{label}</span>
+                <span className={`text-[10px] mt-1 font-semibold ${i === step ? 'text-orange-400' : i < step ? 'text-slate-400' : 'text-slate-600'}`}>{label}</span>
               </div>
               {i < STEPS.length - 1 && (
-                <div className={`flex-1 h-0.5 mx-2 mb-4 transition-all ${i < step ? 'bg-blue-600' : 'bg-slate-700'}`} />
+                <div className={`flex-1 h-0.5 mx-2 mb-4 transition-all ${i < step ? 'bg-orange-600' : 'bg-slate-700'}`} />
               )}
             </div>
           ))}
@@ -218,7 +226,7 @@ export default function BookService() {
               <>
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                    <FiZap className="text-blue-400" /> Service Details & AI Diagnosis
+                    <FiZap className="text-orange-400" /> Service Details & AI Diagnosis
                   </h2>
 
                   {/* AI Photo Diagnosis Scanner Button */}
@@ -248,7 +256,7 @@ export default function BookService() {
                       <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase ${
                         aiDiagnosis.severity === 'Emergency' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
                         aiDiagnosis.severity === 'High' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' :
-                        'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                        'bg-blue-500/20 text-orange-400 border border-orange-500/30'
                       }`}>
                         {aiDiagnosis.severity} Severity
                       </span>
@@ -277,7 +285,7 @@ export default function BookService() {
                     className={`${inputClass} resize-none`}
                   />
                   {aiLoading && (
-                    <p className="text-xs text-blue-400 mt-1 flex items-center gap-1">
+                    <p className="text-xs text-orange-400 mt-1 flex items-center gap-1">
                       <FiZap size={12} className="animate-pulse" /> AI is categorizing your issue…
                     </p>
                   )}
@@ -293,7 +301,10 @@ export default function BookService() {
                   <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wide mb-1.5">Service Category</label>
                   <select
                     value={form.categoryId}
-                    onChange={e => f('categoryId', e.target.value)}
+                    onChange={e => {
+                      setManualCategory(Boolean(e.target.value));
+                      f('categoryId', e.target.value);
+                    }}
                     className={inputClass}
                   >
                     <option value="">Select category</option>
@@ -332,7 +343,7 @@ export default function BookService() {
                   <button
                     type="button"
                     onClick={runPriceEstimator}
-                    className="text-xs text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1.5"
+                    className="text-xs text-orange-400 hover:text-orange-300 font-semibold flex items-center gap-1.5"
                   >
                     <TbCurrencyRupee size={13} /> Calculate AI Smart Price Estimate
                   </button>
@@ -364,7 +375,7 @@ export default function BookService() {
             {step === 1 && (
               <>
                 <h2 className="text-lg font-bold text-white flex items-center gap-2 mb-1">
-                  <FiCalendar className="text-blue-400" /> Preferred Schedule
+                  <FiCalendar className="text-orange-400" /> Preferred Schedule
                 </h2>
                 <p className="text-slate-400 text-xs -mt-2 mb-4">
                   Provider Working Hours: {provider?.workingHours?.start || '09:00'} – {provider?.workingHours?.end || '18:00'}
@@ -397,7 +408,7 @@ export default function BookService() {
             {step === 2 && (
               <>
                 <h2 className="text-lg font-bold text-white flex items-center gap-2 mb-1">
-                  <FiMapPin className="text-blue-400" /> Service Location
+                  <FiMapPin className="text-orange-400" /> Service Location
                 </h2>
 
                 <div>
@@ -440,7 +451,7 @@ export default function BookService() {
             {step === 3 && (
               <>
                 <h2 className="text-lg font-bold text-white flex items-center gap-2 mb-3">
-                  <FiCheck className="text-blue-400" /> Review & Confirm Booking
+                  <FiCheck className="text-orange-400" /> Review & Confirm Booking
                 </h2>
 
                 <div className="space-y-3 bg-slate-900/60 border border-slate-700/50 rounded-2xl p-5 text-sm">
@@ -476,7 +487,7 @@ export default function BookService() {
             <button
               onClick={() => setStep(s => s + 1)}
               disabled={!canNext()}
-              className="flex-1 bg-gradient-to-r from-blue-600 to-violet-500 text-white py-3.5 rounded-xl font-bold glow-btn disabled:opacity-40 transition-all"
+              className="flex-1 bg-gradient-to-r from-orange-600 to-amber-500 text-white py-3.5 rounded-xl font-bold glow-btn disabled:opacity-40 transition-all cursor-pointer"
             >
               Continue
             </button>
@@ -484,13 +495,104 @@ export default function BookService() {
             <button
               onClick={handleSubmit}
               disabled={submitting}
-              className="flex-1 bg-gradient-to-r from-blue-600 to-violet-500 text-white py-3.5 rounded-xl font-bold glow-btn disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+              className="flex-1 bg-gradient-to-r from-orange-600 to-amber-500 text-white py-3.5 rounded-xl font-bold glow-btn disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               {submitting ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : 'Confirm & Request Service'}
             </button>
           )}
         </div>
       </div>
+
+      {/* CENTER-SCREEN BOOKING CONFIRMATION ANIMATION */}
+      <AnimatePresence>
+        {bookingSuccess && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[999] flex items-center justify-center bg-black/75 backdrop-blur-md px-4"
+          >
+            <motion.div
+              initial={{ scale: 0.7, opacity: 0, y: 24 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.85, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+              className="relative app-card w-full max-w-sm p-8 text-center rounded-3xl border border-teal-500/40 shadow-2xl overflow-hidden"
+            >
+              {/* Expanding Pulse Rings */}
+              <div className="relative mx-auto w-24 h-24 flex items-center justify-center mb-6">
+                {[0, 1].map((ring) => (
+                  <motion.span
+                    key={ring}
+                    initial={{ scale: 0.6, opacity: 0.8 }}
+                    animate={{ scale: 1.9, opacity: 0 }}
+                    transition={{ duration: 1.4, repeat: Infinity, delay: ring * 0.5, ease: 'easeOut' }}
+                    className="absolute inset-0 rounded-full border-2 border-teal-400/60"
+                  />
+                ))}
+
+                {/* Animated Checkmark Badge */}
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 380, damping: 18, delay: 0.1 }}
+                  className="relative z-10 w-20 h-20 rounded-full bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center shadow-xl shadow-teal-500/40"
+                >
+                  <svg className="w-10 h-10 text-white" viewBox="0 0 24 24" fill="none">
+                    <motion.path
+                      d="M5 13l4 4L19 7"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.5, delay: 0.25, ease: 'easeOut' }}
+                    />
+                  </svg>
+                </motion.div>
+              </div>
+
+              <motion.h2
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="text-2xl font-black text-white font-display mb-2"
+              >
+                Service Booked!
+              </motion.h2>
+
+              <motion.p
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="text-xs text-zinc-400 mb-5 leading-relaxed"
+              >
+                Your request for <span className="text-orange-400 font-semibold">{form.serviceTitle}</span> has been sent to{' '}
+                <span className="text-white font-semibold">{provider?.businessName || 'the provider'}</span>.
+              </motion.p>
+
+              {/* Auto-redirect progress bar */}
+              <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden mb-4">
+                <motion.div
+                  initial={{ width: '0%' }}
+                  animate={{ width: '100%' }}
+                  transition={{ duration: 1.9, ease: 'linear' }}
+                  className="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-teal-400 rounded-full"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigate('/my-bookings')}
+                className="text-xs font-bold text-teal-400 hover:text-teal-300 transition-colors cursor-pointer"
+              >
+                Go to My Bookings now →
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

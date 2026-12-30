@@ -82,7 +82,7 @@ exports.getBookings = async (req, res, next) => {
 // @desc    Accept/Reject/Update booking status
 exports.updateBookingStatus = async (req, res, next) => {
   try {
-    const { status, finalCost, rejectionReason } = req.body;
+    const { status, finalCost, laborCost, sparePartsCost, serviceFee, taxAmount, discountAmount, itemizedItems, rejectionReason } = req.body;
     const booking = await Booking.findOne({
       _id: req.params.id,
       providerId: req.user._id,
@@ -108,11 +108,31 @@ exports.updateBookingStatus = async (req, res, next) => {
     booking.status = status;
     booking.statusHistory.push({ status, updatedBy: req.user._id });
 
-    if (status === 'completed' && finalCost) {
-      booking.finalCost = Number(finalCost);
+    if (status === 'completed') {
+      const parsedLabor = Number(laborCost) || Number(finalCost) || 0;
+      const parsedParts = Number(sparePartsCost) || 0;
+      const subtotal = parsedLabor + parsedParts;
+
+      const parsedServiceFee = serviceFee !== undefined ? Number(serviceFee) : Math.round(subtotal * 0.05);
+      const parsedTax = taxAmount !== undefined ? Number(taxAmount) : Math.round(subtotal * 0.18);
+      const parsedDiscount = Number(discountAmount) || 0;
+
+      const calculatedFinal = subtotal + parsedServiceFee + parsedTax - parsedDiscount;
+      const totalCost = Number(finalCost) > 0 ? Number(finalCost) : calculatedFinal;
+
+      booking.laborCost = parsedLabor;
+      booking.sparePartsCost = parsedParts;
+      booking.serviceFee = parsedServiceFee;
+      booking.taxAmount = parsedTax;
+      booking.discountAmount = parsedDiscount;
+      booking.finalCost = totalCost;
+      if (Array.isArray(itemizedItems)) {
+        booking.itemizedItems = itemizedItems;
+      }
+
       // Update provider earnings
       await Provider.findByIdAndUpdate(req.user._id, {
-        $inc: { totalEarnings: Number(finalCost), totalJobsCompleted: 1 },
+        $inc: { totalEarnings: totalCost, totalJobsCompleted: 1 },
       });
     }
 

@@ -58,7 +58,7 @@ export default function AdminBookings() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <FiClipboard className="text-blue-400" /> Platform Bookings Management
+            <FiClipboard className="text-orange-400" /> Platform Bookings Management
           </h1>
           <p className="text-sm text-slate-400">View and resolve disputes across all user transactions</p>
         </div>
@@ -73,7 +73,7 @@ export default function AdminBookings() {
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 statusFilter === st
-                  ? 'bg-blue-600 text-white shadow-md'
+                  ? 'bg-orange-600 text-white shadow-md'
                   : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
               }`}
             >
@@ -93,7 +93,7 @@ export default function AdminBookings() {
             />
             <FiSearch className="absolute left-3 top-2.5 text-slate-500" size={14} />
           </div>
-          <button type="submit" className="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-500">
+          <button type="submit" className="px-4 py-2 bg-orange-600 text-white text-xs font-bold rounded-xl hover:bg-orange-500">
             Search
           </button>
         </form>
@@ -147,7 +147,7 @@ export default function AdminBookings() {
                           ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                           : b.status === 'cancelled'
                           ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                          : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                          : 'bg-blue-500/20 text-orange-400 border border-orange-500/30'
                       }`}
                     >
                       {b.status.replace('_', ' ')}

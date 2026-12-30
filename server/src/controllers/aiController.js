@@ -30,8 +30,8 @@ function matchCategory(text, categories) {
   const lower = text.toLowerCase();
 
   const keywordMap = {
-    'plumber': ['pipe', 'leak', 'tap', 'faucet', 'drain', 'sewage', 'toilet',
-      'water tank', 'plumbing', 'valve', 'shower', 'bathroom fitting', 'geyser install'],
+    'plumber': ['pipe', 'leak', 'leakage', 'water leak', 'water pipe', 'dripping', 'tap', 'faucet', 'drain', 'sink', 'clog', 'flush', 'sewage', 'toilet',
+      'water tank', 'plumbing', 'valve', 'shower', 'bathroom fitting', 'geyser', 'geyser install'],
     'electrician': ['wire', 'switch', 'fuse', 'circuit', 'mcb', 'light', 'fan',
       'socket', 'power', 'electrical', 'wiring', 'short circuit', 'inverter',
       'ups', 'voltage', 'earthing'],
@@ -52,7 +52,10 @@ function matchCategory(text, categories) {
   let bestMatch = { category: null, confidence: 0, keywords: [] };
 
   for (const [slug, keywords] of Object.entries(keywordMap)) {
-    const matched = keywords.filter(kw => lower.includes(kw));
+    const matched = keywords.filter((kw) => {
+      const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`\\b${escaped}`, 'i').test(lower);
+    });
     const confidence = matched.length / keywords.length;
 
     if (confidence > bestMatch.confidence) {

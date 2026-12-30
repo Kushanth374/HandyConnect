@@ -6,6 +6,8 @@ import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { FiMapPin, FiPhone, FiBriefcase, FiStar, FiCheckCircle, FiClock } from 'react-icons/fi';
 import { formatINR, formatINRPerHour } from '../../utils/currency';
 
+import UserAvatar from '../../components/common/UserAvatar';
+
 export default function ProviderProfile() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -24,11 +26,11 @@ export default function ProviderProfile() {
         <div className="bg-gradient-to-r from-blue-900/50 to-violet-900/50 h-32 border-b border-slate-700/50" />
         <div className="px-6 pb-6 -mt-12">
           <div className="flex flex-col sm:flex-row gap-4 items-start">
-            <div className="w-24 h-24 bg-slate-800 border-4 border-slate-900 rounded-2xl shadow-xl flex items-center justify-center text-3xl font-bold text-blue-400">{provider.name?.charAt(0)?.toUpperCase()}</div>
+            <UserAvatar user={provider} size="xl" showStatus={true} isAvailable={provider.isAvailable} className="border-4 border-slate-900 shadow-xl rounded-2xl" />
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <h1 className="text-2xl font-bold text-white">{provider.name}</h1>
-                <FiCheckCircle className="text-blue-400" size={20} title="Verified" />
+                <FiCheckCircle className="text-orange-400" size={20} title="Verified" />
               </div>
               {provider.businessName && <p className="text-slate-400 mb-2">{provider.businessName}</p>}
               <div className="flex flex-wrap items-center gap-4 text-sm text-slate-400">
@@ -38,7 +40,7 @@ export default function ProviderProfile() {
               </div>
               {provider.serviceCategories?.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-3">
-                  {provider.serviceCategories.map(cat => (<span key={cat._id} className="px-3 py-1 bg-blue-500/10 text-blue-300 border border-blue-500/20 rounded-full text-xs font-medium">{cat.icon} {cat.name}</span>))}
+                  {provider.serviceCategories.map(cat => (<span key={cat._id} className="px-3 py-1 bg-blue-500/10 text-orange-300 border border-orange-500/20 rounded-full text-xs font-medium">{cat.icon} {cat.name}</span>))}
                 </div>
               )}
             </div>

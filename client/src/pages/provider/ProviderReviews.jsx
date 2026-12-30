@@ -61,7 +61,7 @@ export default function ProviderReviews() {
           <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             <FiSmile size={16} /> Positive Feedback
           </div>
-          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
+          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-500/10 text-orange-400 border border-orange-500/20">
             <FiMeh size={16} /> Neutral
           </div>
         </div>

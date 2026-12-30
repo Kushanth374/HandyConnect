@@ -4,14 +4,16 @@ import { providerAPI } from '../../services/api';
 import { toast } from 'react-toastify';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ChatModal from '../../components/common/ChatModal';
+import BookingStatusTracker from '../../components/common/BookingStatusTracker';
+import { generateInvoicePDF } from '../../utils/InvoiceGenerator';
 import {
   FiCheck, FiX, FiPlay, FiDollarSign, FiCalendar, FiClock,
-  FiMapPin, FiPhone, FiUser, FiRefreshCw, FiMessageSquare
+  FiMapPin, FiPhone, FiUser, FiRefreshCw, FiMessageSquare, FiDownload
 } from 'react-icons/fi';
 
 const STATUS_META = {
   pending:     { color: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20', dot: 'bg-yellow-400', label: 'Pending Request' },
-  accepted:    { color: 'bg-blue-500/10 text-blue-400 border-blue-500/20',       dot: 'bg-blue-400',   label: 'Accepted' },
+  accepted:    { color: 'bg-blue-500/10 text-orange-400 border-orange-500/20',       dot: 'bg-blue-400',   label: 'Accepted' },
   rejected:    { color: 'bg-red-500/10 text-red-400 border-red-500/20',          dot: 'bg-red-400',    label: 'Rejected' },
   in_progress: { color: 'bg-purple-500/10 text-purple-400 border-purple-500/20', dot: 'bg-purple-400', label: 'In Progress' },
   completed:   { color: 'bg-green-500/10 text-green-400 border-green-500/20',    dot: 'bg-green-400',  label: 'Completed' },
@@ -31,6 +33,8 @@ export default function ProviderBookings() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('');
   const [costModal, setCostModal] = useState(null); // bookingId
+  const [laborCost, setLaborCost] = useState('');
+  const [sparePartsCost, setSparePartsCost] = useState('');
   const [finalCost, setFinalCost] = useState('');
   const [updatingId, setUpdatingId] = useState(null);
   const [chatBookingId, setChatBookingId] = useState(null);
@@ -50,15 +54,16 @@ export default function ProviderBookings() {
     }
   };
 
-  const updateStatus = async (id, status, cost) => {
+  const updateStatus = async (id, status, extraData = {}) => {
     setUpdatingId(id);
     try {
-      const data = { status };
-      if (cost !== undefined) data.finalCost = Number(cost);
+      const data = { status, ...extraData };
       await providerAPI.updateBookingStatus(id, data);
       toast.success(`Booking ${status.replace('_', ' ')}!`);
       fetchBookings();
       setCostModal(null);
+      setLaborCost('');
+      setSparePartsCost('');
       setFinalCost('');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to update booking status');
@@ -96,7 +101,7 @@ export default function ProviderBookings() {
               onClick={() => setFilter(tab.value)}
               className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-all cursor-pointer ${
                 filter === tab.value
-                  ? 'bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-500/20'
+                  ? 'bg-orange-600 border-blue-500 text-white shadow-lg shadow-orange-500/20'
                   : 'bg-slate-800/50 border-slate-700 text-slate-400 hover:border-slate-500 hover:text-white'
               }`}
             >
@@ -135,7 +140,7 @@ export default function ProviderBookings() {
                     <div>
                       <h3 className="text-lg font-bold text-white mb-1">{b.serviceTitle}</h3>
                       <p className="text-sm text-slate-400 flex items-center gap-2">
-                        <FiUser size={14} className="text-blue-400" />
+                        <FiUser size={14} className="text-orange-400" />
                         <span className="text-white font-medium">{b.customerId?.name}</span>
                         {b.customerId?.phone && (
                           <span className="flex items-center gap-1 text-slate-500">
@@ -160,10 +165,28 @@ export default function ProviderBookings() {
                     </p>
                   )}
 
+                  {/* Live Status Tracker Component */}
+                  <div className="mb-4">
+                    <BookingStatusTracker
+                      status={b.status}
+                      isProvider={true}
+                      updatedAt={b.updatedAt}
+                      onUpdateStatus={(newStatus) => {
+                        if (newStatus === 'completed') {
+                          setCostModal(b._id);
+                          setLaborCost(b.laborCost || b.estimatedCost || '');
+                          setSparePartsCost(b.sparePartsCost || 0);
+                        } else {
+                          updateStatus(b._id, newStatus);
+                        }
+                      }}
+                    />
+                  </div>
+
                   {/* Schedule & Location Details */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-400 mb-5 pb-4 border-b border-slate-700/50">
                     <div className="flex items-center gap-2">
-                      <FiCalendar size={14} className="text-blue-400 shrink-0" />
+                      <FiCalendar size={14} className="text-orange-400 shrink-0" />
                       <span>{new Date(b.preferredDate).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -191,7 +214,7 @@ export default function ProviderBookings() {
                       {/* Chat Button */}
                       <button
                         onClick={() => setChatBookingId(b._id)}
-                        className="px-3.5 py-2 bg-blue-600/20 text-blue-400 border border-blue-500/30 hover:bg-blue-600 hover:text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                        className="px-3.5 py-2 bg-orange-600/20 text-orange-400 border border-orange-500/30 hover:bg-orange-600 hover:text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         <FiMessageSquare size={14} /> Chat with Customer
                       </button>
@@ -228,7 +251,12 @@ export default function ProviderBookings() {
                       {b.status === 'in_progress' && (
                         <button
                           disabled={isUpdating}
-                          onClick={() => { setCostModal(b._id); setFinalCost(b.estimatedCost || ''); }}
+                          onClick={() => {
+                            setCostModal(b._id);
+                            setLaborCost(b.laborCost || b.estimatedCost || '');
+                            setSparePartsCost(b.sparePartsCost || 0);
+                            setFinalCost(b.finalCost || b.estimatedCost || '');
+                          }}
                           className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-blue-600 to-violet-500 text-white rounded-xl text-xs font-bold glow-btn transition-all disabled:opacity-50 cursor-pointer"
                         >
                           <FiDollarSign size={14} /> Complete Job & Set Cost
@@ -236,9 +264,17 @@ export default function ProviderBookings() {
                       )}
 
                       {b.status === 'completed' && (
-                        <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
-                          <FiCheck size={14} /> Job Finished
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => generateInvoicePDF(b)}
+                            className="px-3 py-1.5 bg-orange-600/20 text-amber-300 border border-orange-500/30 hover:bg-orange-600 hover:text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                          >
+                            <FiDownload size={14} /> Invoice PDF
+                          </button>
+                          <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
+                            <FiCheck size={14} /> Job Finished
+                          </span>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -254,7 +290,7 @@ export default function ProviderBookings() {
         <ChatModal bookingId={chatBookingId} onClose={() => setChatBookingId(null)} />
       )}
 
-      {/* Complete & Set Final Cost Dark Modal */}
+      {/* Complete & Set Itemized Final Cost Dark Modal */}
       <AnimatePresence>
         {costModal && (
           <motion.div
@@ -264,41 +300,101 @@ export default function ProviderBookings() {
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
-              className="bg-slate-900 border border-slate-700/80 rounded-2xl p-6 w-full max-w-sm shadow-2xl space-y-4 text-white"
+              className="bg-slate-900 border border-slate-700/80 rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4 text-white"
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 border-b border-slate-800 pb-3">
                 <div className="w-9 h-9 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl flex items-center justify-center">
                   <FiDollarSign size={20} />
                 </div>
-                <h3 className="text-lg font-bold text-white">Set Final Cost</h3>
+                <div>
+                  <h3 className="text-lg font-bold text-white">Itemized Job Completion</h3>
+                  <p className="text-xs text-slate-400">Set labor and materials costs for invoice</p>
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase mb-2">Final Amount Charged (₹)</label>
-                <input
-                  type="number"
-                  value={finalCost}
-                  onChange={e => setFinalCost(e.target.value)}
-                  placeholder="Enter final cost e.g. 450"
-                  className="w-full px-4 py-3 bg-slate-950 border border-slate-700 text-white placeholder-slate-500 rounded-xl text-base font-semibold outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/50"
-                />
+              <div className="space-y-3 text-xs">
+                <div>
+                  <label className="block font-semibold text-slate-300 uppercase mb-1">Labor & Service Charge (₹)</label>
+                  <input
+                    type="number"
+                    value={laborCost}
+                    onChange={e => setLaborCost(e.target.value)}
+                    placeholder="e.g. 500"
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-white placeholder-slate-500 rounded-xl text-sm font-semibold outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/50"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-300 uppercase mb-1">Spare Parts & Materials (₹)</label>
+                  <input
+                    type="number"
+                    value={sparePartsCost}
+                    onChange={e => setSparePartsCost(e.target.value)}
+                    placeholder="e.g. 200 (Optional)"
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-white placeholder-slate-500 rounded-xl text-sm font-semibold outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/50"
+                  />
+                </div>
+
+                {/* Auto Calculated Preview */}
+                {(() => {
+                  const l = Number(laborCost) || 0;
+                  const p = Number(sparePartsCost) || 0;
+                  const sub = l + p;
+                  const fee = Math.round(sub * 0.05);
+                  const tax = Math.round(sub * 0.18);
+                  const total = sub + fee + tax;
+                  return (
+                    <div className="p-3 bg-slate-950/80 rounded-xl border border-slate-800 space-y-1.5 text-slate-400">
+                      <div className="flex justify-between">
+                        <span>Subtotal (Labor + Parts):</span>
+                        <span className="text-white font-medium">₹{sub}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Platform Fee (5%):</span>
+                        <span>₹{fee}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Govt GST Tax (18%):</span>
+                        <span>₹{tax}</span>
+                      </div>
+                      <div className="flex justify-between border-t border-slate-800 pt-1.5 text-sm font-bold text-emerald-400">
+                        <span>Grand Total Invoice:</span>
+                        <span>₹{total}</span>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="flex gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => { setCostModal(null); setFinalCost(''); }}
-                  className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-sm font-semibold transition-colors"
+                  onClick={() => { setCostModal(null); setLaborCost(''); setSparePartsCost(''); }}
+                  className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-sm font-semibold transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
-                  onClick={() => updateStatus(costModal, 'completed', finalCost)}
-                  disabled={!finalCost}
-                  className="flex-1 py-3 bg-emerald-600 text-white rounded-xl text-sm font-bold hover:bg-emerald-500 disabled:opacity-50 transition-colors shadow-lg shadow-emerald-600/30"
+                  onClick={() => {
+                    const l = Number(laborCost) || 0;
+                    const p = Number(sparePartsCost) || 0;
+                    const sub = l + p;
+                    const fee = Math.round(sub * 0.05);
+                    const tax = Math.round(sub * 0.18);
+                    const grand = sub + fee + tax;
+                    updateStatus(costModal, 'completed', {
+                      laborCost: l,
+                      sparePartsCost: p,
+                      serviceFee: fee,
+                      taxAmount: tax,
+                      finalCost: grand,
+                    });
+                  }}
+                  disabled={!laborCost && !sparePartsCost}
+                  className="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-bold hover:bg-emerald-500 disabled:opacity-50 transition-colors shadow-lg shadow-emerald-600/30"
                 >
-                  Complete Job
+                  Complete & Issue Bill
                 </button>
               </div>
             </motion.div>

@@ -3,7 +3,8 @@ import { customerAPI, bookingAPI } from '../../services/api';
 import StarRating from '../../components/common/StarRating';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ChatModal from '../../components/common/ChatModal';
-import PaymentModal from '../../components/customer/PaymentModal';
+import BookingStatusTracker from '../../components/common/BookingStatusTracker';
+import PaymentGatewayModal from '../../components/common/PaymentGatewayModal';
 import { generateInvoicePDF } from '../../utils/InvoiceGenerator';
 import { FiCalendar, FiClock, FiMapPin, FiMessageSquare, FiDownload, FiSlash, FiRefreshCw } from 'react-icons/fi';
 import { TbCurrencyRupee } from 'react-icons/tb';
@@ -12,7 +13,7 @@ import { toast } from 'react-toastify';
 
 const STATUS_COLORS = {
   pending: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
-  accepted: 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
+  accepted: 'bg-blue-500/10 text-orange-400 border border-orange-500/20',
   rejected: 'bg-red-500/10 text-red-400 border border-red-500/20',
   in_progress: 'bg-purple-500/10 text-purple-400 border border-purple-500/20',
   completed: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
@@ -103,7 +104,7 @@ export default function MyBookings() {
             onClick={() => setFilter(s)}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               filter === s
-                ? 'bg-blue-600 text-white shadow-md'
+                ? 'bg-orange-600 text-white shadow-md'
                 : 'bg-slate-800 border border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-white'
             }`}
           >
@@ -135,11 +136,14 @@ export default function MyBookings() {
               </div>
 
               <div className="flex flex-wrap gap-4 text-xs text-slate-400 pt-2 border-t border-slate-700/40">
-                <span className="flex items-center gap-1.5"><FiCalendar className="text-blue-400" size={14} />{new Date(b.preferredDate).toLocaleDateString()}</span>
+                <span className="flex items-center gap-1.5"><FiCalendar className="text-orange-400" size={14} />{new Date(b.preferredDate).toLocaleDateString()}</span>
                 <span className="flex items-center gap-1.5"><FiClock className="text-amber-400" size={14} />{b.preferredTime}</span>
                 <span className="flex items-center gap-1.5"><FiMapPin className="text-purple-400" size={14} />{b.city}</span>
                 <span className="font-bold text-emerald-400 text-sm ml-auto">{formatINR(b.finalCost || b.estimatedCost || 0)}</span>
               </div>
+
+              {/* Live Status Tracker */}
+              <BookingStatusTracker status={b.status} updatedAt={b.updatedAt} />
 
               {/* Review Snippet if available */}
               {b.review?.rating && (
@@ -157,7 +161,7 @@ export default function MyBookings() {
                 {/* Chat Button */}
                 <button
                   onClick={() => setChatBookingId(b._id)}
-                  className="px-3 py-1.5 bg-blue-600/20 text-blue-400 border border-blue-500/30 hover:bg-blue-600 hover:text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-3 py-1.5 bg-orange-600/20 text-orange-400 border border-orange-500/30 hover:bg-orange-600 hover:text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <FiMessageSquare size={14} /> Chat with Pro
                 </button>
@@ -193,10 +197,10 @@ export default function MyBookings() {
                 )}
 
                 {/* PDF Invoice Button */}
-                {b.paymentStatus === 'paid' && (
+                {(b.paymentStatus === 'paid' || b.status === 'completed') && (
                   <button
                     onClick={() => generateInvoicePDF(b)}
-                    className="px-3.5 py-1.5 bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-600 hover:text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ml-auto"
+                    className="px-3.5 py-1.5 bg-orange-600/20 text-amber-300 border border-orange-500/30 hover:bg-orange-600 hover:text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ml-auto"
                   >
                     <FiDownload size={14} /> Invoice PDF
                   </button>
@@ -222,10 +226,11 @@ export default function MyBookings() {
         <ChatModal bookingId={chatBookingId} onClose={() => setChatBookingId(null)} />
       )}
 
-      {/* Payment Modal */}
+      {/* Payment Gateway Modal */}
       {payBooking && (
-        <PaymentModal
+        <PaymentGatewayModal
           booking={payBooking}
+          isOpen={!!payBooking}
           onClose={() => setPayBooking(null)}
           onSuccess={() => { setPayBooking(null); fetchBookings(); }}
         />
@@ -264,7 +269,7 @@ export default function MyBookings() {
               <button onClick={() => setReviewModal(null)} className="flex-1 py-2.5 border border-slate-700 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800">
                 Cancel
               </button>
-              <button onClick={submitReview} className="flex-1 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold shadow-md shadow-blue-600/20">
+              <button onClick={submitReview} className="flex-1 py-2.5 bg-orange-600 text-white rounded-xl text-sm font-bold shadow-md shadow-orange-600/20">
                 Submit Review
               </button>
             </div>
@@ -329,7 +334,7 @@ export default function MyBookings() {
               <button onClick={() => setRescheduleModal(null)} className="flex-1 py-2.5 border border-slate-700 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800">
                 Cancel
               </button>
-              <button onClick={handleReschedule} className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-bold shadow-md shadow-blue-600/20">
+              <button onClick={handleReschedule} className="flex-1 py-2.5 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-sm font-bold shadow-md shadow-orange-600/20">
                 Save Schedule
               </button>
             </div>

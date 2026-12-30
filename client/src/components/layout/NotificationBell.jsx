@@ -60,7 +60,7 @@ export default function NotificationBell() {
 
   const getNotificationIcon = (type) => {
     switch (type) {
-      case 'booking_created': return <FiCalendar className="text-blue-400" size={16} />;
+      case 'booking_created': return <FiCalendar className="text-orange-400" size={16} />;
       case 'booking_status': return <FiCheckCircle className="text-emerald-400" size={16} />;
       case 'message': return <FiMessageSquare className="text-purple-400" size={16} />;
       case 'review': return <FiStar className="text-amber-400" size={16} />;
@@ -87,10 +87,10 @@ export default function NotificationBell() {
         <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl z-50 overflow-hidden animate-fade-in">
           <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-800/50">
             <h4 className="font-semibold text-white text-sm flex items-center gap-2">
-              <FiBell size={16} className="text-blue-400" />
+              <FiBell size={16} className="text-orange-400" />
               Notifications
               {unreadCount > 0 && (
-                <span className="text-xs bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full border border-blue-500/30">
+                <span className="text-xs bg-blue-500/20 text-orange-400 px-2 py-0.5 rounded-full border border-orange-500/30">
                   {unreadCount} unread
                 </span>
               )}
@@ -98,7 +98,7 @@ export default function NotificationBell() {
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
-                className="text-xs text-blue-400 hover:text-blue-300 font-medium flex items-center gap-1 cursor-pointer"
+                className="text-xs text-orange-400 hover:text-orange-300 font-medium flex items-center gap-1 cursor-pointer"
               >
                 <FiCheck size={12} /> Mark all read
               </button>

@@ -16,7 +16,7 @@ export default function ServiceCharges() {
     categoryId: '',
     description: '',
     basePrice: '',
-    unit: 'per_hour',
+    unit: 'visit',
   });
 
   useEffect(() => {
@@ -57,7 +57,7 @@ export default function ServiceCharges() {
         categoryId: categories[0]?._id || '',
         description: '',
         basePrice: '',
-        unit: 'per_hour',
+        unit: 'visit',
       });
       fetchData();
     } catch (err) {
@@ -85,14 +85,14 @@ export default function ServiceCharges() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <FiTag className="text-blue-400" /> Service Pricing Catalog
+            <FiTag className="text-orange-400" /> Service Pricing Catalog
           </h1>
           <p className="text-sm text-slate-400">Set transparent itemized rates for customer reference</p>
         </div>
 
         <button
           onClick={() => setModalOpen(true)}
-          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold shadow-lg shadow-blue-600/20 flex items-center gap-2 transition-all cursor-pointer self-start sm:self-auto"
+          className="px-5 py-2.5 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-sm font-semibold shadow-lg shadow-orange-600/20 flex items-center gap-2 transition-all cursor-pointer self-start sm:self-auto"
         >
           <FiPlus size={18} /> Add Price Item
         </button>
@@ -105,7 +105,7 @@ export default function ServiceCharges() {
           <p className="text-sm text-slate-400 mb-6">Create standard pricing (e.g. Tap Replacement ₹350, AC Filter Clean ₹500) to attract more customers.</p>
           <button
             onClick={() => setModalOpen(true)}
-            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-medium transition-colors cursor-pointer"
+            className="px-5 py-2.5 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-sm font-medium transition-colors cursor-pointer"
           >
             Create First Item
           </button>
@@ -119,7 +119,7 @@ export default function ServiceCharges() {
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-500/10 text-orange-400 border border-orange-500/20">
                     {item.categoryId?.name || 'General'}
                   </span>
                   <button
@@ -165,7 +165,7 @@ export default function ServiceCharges() {
                   value={form.serviceName}
                   onChange={(e) => setForm({ ...form, serviceName: e.target.value })}
                   placeholder="e.g. Pipe Leak Repair"
-                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-orange-500"
                   required
                 />
               </div>
@@ -194,9 +194,10 @@ export default function ServiceCharges() {
                     onChange={(e) => setForm({ ...form, unit: e.target.value })}
                     className="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none"
                   >
-                    <option value="per_hour">Per Hour</option>
+                    <option value="visit">Per Visit</option>
+                    <option value="hour">Per Hour</option>
                     <option value="fixed">Fixed Rate</option>
-                    <option value="per_unit">Per Unit / Item</option>
+                    <option value="sqft">Per Sqft</option>
                   </select>
                 </div>
               </div>
@@ -209,7 +210,7 @@ export default function ServiceCharges() {
                   value={form.basePrice}
                   onChange={(e) => setForm({ ...form, basePrice: e.target.value })}
                   placeholder="e.g. 500"
-                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500 font-bold text-emerald-400"
+                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-orange-500 font-bold text-emerald-400"
                   required
                 />
               </div>
@@ -221,7 +222,7 @@ export default function ServiceCharges() {
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="Includes inspection and initial standard parts..."
-                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500 resize-none"
+                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-orange-500 resize-none"
                 />
               </div>
 
@@ -236,7 +237,7 @@ export default function ServiceCharges() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold transition-colors shadow-md shadow-blue-600/20"
+                  className="flex-1 py-2.5 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-sm font-semibold transition-colors shadow-md shadow-orange-600/20"
                 >
                   {submitting ? 'Adding...' : 'Add Item'}
                 </button>

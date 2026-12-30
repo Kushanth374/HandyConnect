@@ -43,6 +43,15 @@ const bookingSchema = new mongoose.Schema({
   },
   estimatedCost: { type: Number },
   finalCost: { type: Number },
+  laborCost: { type: Number, default: 0 },
+  sparePartsCost: { type: Number, default: 0 },
+  serviceFee: { type: Number, default: 0 },
+  taxAmount: { type: Number, default: 0 },
+  discountAmount: { type: Number, default: 0 },
+  itemizedItems: [{
+    description: { type: String },
+    amount: { type: Number },
+  }],
   paymentStatus: {
     type: String,
     enum: ['unpaid', 'paid'],
